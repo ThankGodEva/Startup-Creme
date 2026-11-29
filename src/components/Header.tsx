@@ -84,8 +84,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
           <div>
             <div className="flex items-center gap-1 font-serif text-base sm:text-xl font-bold tracking-tight whitespace-nowrap">
-              <span className="text-slate-900">Startup</span>
-              <span className="text-emerald-600">Crème</span>
+              <span className="text-slate-900">Startup<span className="text-emerald-600">Crème</span></span>
             </div>
           </div>
         </a>
