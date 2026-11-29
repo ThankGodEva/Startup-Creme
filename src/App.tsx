@@ -1210,7 +1210,7 @@ export default function App() {
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {financePosts.length > 0 ? (
-                        financePosts.map(post => (
+                        financePosts.slice(0, 6).map(post => (
                           <ArticleCard
                             key={post.id}
                             post={post}
@@ -1250,7 +1250,7 @@ export default function App() {
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {techPosts.length > 0 ? (
-                        techPosts.map(post => (
+                        techPosts.slice(0, 6).map(post => (
                           <ArticleCard
                             key={post.id}
                             post={post}
@@ -1290,7 +1290,7 @@ export default function App() {
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {foundersMindsetPosts.length > 0 ? (
-                        foundersMindsetPosts.map(post => (
+                        foundersMindsetPosts.slice(0, 6).map(post => (
                           <ArticleCard
                             key={post.id}
                             post={post}
