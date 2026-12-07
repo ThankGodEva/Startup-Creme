@@ -20,12 +20,57 @@ import {
 } from 'lucide-react';
 import { CompoundInterestYearData, CompoundInterestSummary } from '../types';
 
+export type CurrencyCode =
+  | 'USD'
+  | 'EUR'
+  | 'GBP'
+  | 'NGN'
+  | 'CAD'
+  | 'AUD'
+  | 'INR'
+  | 'JPY'
+  | 'CHF'
+  | 'SGD'
+  | 'ZAR'
+  | 'KES'
+  | 'AED'
+  | 'BRL';
+
+interface CurrencyOption {
+  code: CurrencyCode;
+  symbol: string;
+  name: string;
+}
+
+const CURRENCY_OPTIONS: CurrencyOption[] = [
+  { code: 'USD', symbol: '$', name: 'US Dollar' },
+  { code: 'EUR', symbol: '€', name: 'Euro' },
+  { code: 'GBP', symbol: '£', name: 'British Pound' },
+  { code: 'NGN', symbol: '₦', name: 'Nigerian Naira' },
+  { code: 'CAD', symbol: 'CA$', name: 'Canadian Dollar' },
+  { code: 'AUD', symbol: 'A$', name: 'Australian Dollar' },
+  { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
+  { code: 'JPY', symbol: '¥', name: 'Japanese Yen' },
+  { code: 'CHF', symbol: 'CHF ', name: 'Swiss Franc' },
+  { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar' },
+  { code: 'ZAR', symbol: 'R', name: 'South African Rand' },
+  { code: 'KES', symbol: 'KSh ', name: 'Kenyan Shilling' },
+  { code: 'AED', symbol: 'AED ', name: 'UAE Dirham' },
+  { code: 'BRL', symbol: 'R$', name: 'Brazilian Real' },
+];
+
 export const CompoundInterestCalculator: React.FC = () => {
   // Primary Parameters (Defaults exactly matching the user's reference image)
+  const [currencyCode, setCurrencyCode] = useState<CurrencyCode>('USD');
   const [startingAmount, setStartingAmount] = useState<number>(5000);
   const [monthlyContribution, setMonthlyContribution] = useState<number>(200);
   const [annualInterestRate, setAnnualInterestRate] = useState<number>(7.0);
   const [investmentYears, setInvestmentYears] = useState<number>(20);
+
+  const selectedCurrency = useMemo(
+    () => CURRENCY_OPTIONS.find((c) => c.code === currencyCode) || CURRENCY_OPTIONS[0],
+    [currencyCode]
+  );
 
   // Advanced Controls
   const [compoundingFrequency, setCompoundingFrequency] = useState<
@@ -147,10 +192,14 @@ export const CompoundInterestCalculator: React.FC = () => {
     return ticks;
   }, [chartMaxVal]);
 
+  const formatCurrency = (val: number): string => {
+    return `${selectedCurrency.symbol}${Math.round(val).toLocaleString()}`;
+  };
+
   const formatCurrencyCompact = (val: number): string => {
-    if (val >= 1000000) return `$${(val / 1000000).toFixed(1)}M`;
-    if (val >= 1000) return `$${Math.round(val / 1000)}k`;
-    return `$${Math.round(val)}`;
+    if (val >= 1000000) return `${selectedCurrency.symbol}${(val / 1000000).toFixed(1)}M`;
+    if (val >= 1000) return `${selectedCurrency.symbol}${Math.round(val / 1000)}k`;
+    return `${selectedCurrency.symbol}${Math.round(val)}`;
   };
 
   // Preset scenarios
@@ -180,12 +229,12 @@ export const CompoundInterestCalculator: React.FC = () => {
   const downloadCSV = () => {
     const headers = [
       'Year',
-      'Starting Balance',
-      'Annual Contribution',
-      'Total Contributions to Date',
-      'Interest Earned This Year',
-      'Total Interest to Date',
-      'Ending Balance',
+      `Starting Balance (${selectedCurrency.code})`,
+      `Annual Contribution (${selectedCurrency.code})`,
+      `Total Contributions to Date (${selectedCurrency.code})`,
+      `Interest Earned This Year (${selectedCurrency.code})`,
+      `Total Interest to Date (${selectedCurrency.code})`,
+      `Ending Balance (${selectedCurrency.code})`,
     ];
     const rows = analysis.yearsData.map((d) => [
       d.year,
@@ -204,7 +253,7 @@ export const CompoundInterestCalculator: React.FC = () => {
     link.setAttribute('href', encodedUri);
     link.setAttribute(
       'download',
-      `startupcreme_compound_interest_${investmentYears}yrs_${annualInterestRate}pct.csv`
+      `startupcreme_compound_interest_${selectedCurrency.code.toLowerCase()}_${investmentYears}yrs_${annualInterestRate}pct.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -295,6 +344,29 @@ export const CompoundInterestCalculator: React.FC = () => {
               </button>
             </div>
 
+            {/* Currency Selector */}
+            <label className="sr-only" htmlFor="compound-currency-select">
+              Currency
+            </label>
+            <select
+              id="compound-currency-select"
+              value={currencyCode}
+              onChange={(e) => setCurrencyCode(e.target.value as CurrencyCode)}
+              aria-label="Select currency"
+              title="Change currency"
+              className={`px-2.5 py-2 rounded-xl text-[11px] font-mono font-semibold transition-colors cursor-pointer border outline-none ${
+                isDark
+                  ? 'bg-[#1c1d22] border-[#2c2e35] text-slate-200 hover:bg-[#25272e] focus:border-emerald-500'
+                  : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300 shadow-2xs focus:border-slate-900'
+              }`}
+            >
+              {CURRENCY_OPTIONS.map((curr) => (
+                <option key={curr.code} value={curr.code}>
+                  {curr.code} ({curr.symbol.trim()})
+                </option>
+              ))}
+            </select>
+
             {/* Theme Toggle (Dark Studio vs Bright Mode) */}
             <button
               type="button"
@@ -356,7 +428,7 @@ export const CompoundInterestCalculator: React.FC = () => {
           >
             <div className="text-xs font-medium opacity-70 mb-2">Final balance</div>
             <div className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
-              ${analysis.finalBalance.toLocaleString()}
+              {formatCurrency(analysis.finalBalance)}
             </div>
             <div className="text-[11px] opacity-60 mt-1 font-mono">
               After {investmentYears} years of compounding
@@ -373,7 +445,7 @@ export const CompoundInterestCalculator: React.FC = () => {
           >
             <div className="text-xs font-medium opacity-70 mb-2">Total interest earned</div>
             <div className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-500 tabular-nums">
-              ${analysis.totalInterest.toLocaleString()}
+              {formatCurrency(analysis.totalInterest)}
             </div>
             <div className="text-[11px] font-mono text-emerald-500/80 mt-1">
               +{((analysis.totalInterest / (analysis.moneyPutIn || 1)) * 100).toFixed(0)}% return on capital
@@ -390,10 +462,10 @@ export const CompoundInterestCalculator: React.FC = () => {
           >
             <div className="text-xs font-medium opacity-70 mb-2">Money you put in</div>
             <div className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
-              ${analysis.moneyPutIn.toLocaleString()}
+              {formatCurrency(analysis.moneyPutIn)}
             </div>
             <div className="text-[11px] opacity-60 mt-1 font-mono">
-              ${startingAmount.toLocaleString()} initial + ${(monthlyContribution * 12 * investmentYears).toLocaleString()} monthly
+              {formatCurrency(startingAmount)} initial + {formatCurrency(monthlyContribution * 12 * investmentYears)} monthly
             </div>
           </div>
 
@@ -410,7 +482,7 @@ export const CompoundInterestCalculator: React.FC = () => {
               {analysis.interestMultiplier.toFixed(2)}×
             </div>
             <div className="text-[11px] opacity-60 mt-1 font-mono">
-              Every $1 deposited grew into ${analysis.interestMultiplier.toFixed(2)}
+              Every {selectedCurrency.symbol}1 deposited grew into {selectedCurrency.symbol}{analysis.interestMultiplier.toFixed(2)}
             </div>
           </div>
         </div>
@@ -427,11 +499,11 @@ export const CompoundInterestCalculator: React.FC = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs sm:text-sm font-semibold tracking-wide">
-                Starting amount
+                Starting amount ({selectedCurrency.code})
               </label>
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-sm sm:text-base font-bold tabular-nums">
-                  ${startingAmount.toLocaleString()}
+                  {formatCurrency(startingAmount)}
                 </span>
               </div>
             </div>
@@ -447,10 +519,10 @@ export const CompoundInterestCalculator: React.FC = () => {
               />
             </div>
             <div className="flex justify-between text-[10px] font-mono opacity-50">
-              <span>$0</span>
-              <span>$50k</span>
-              <span>$100k</span>
-              <span>$250k</span>
+              <span>{formatCurrencyCompact(0)}</span>
+              <span>{formatCurrencyCompact(50000)}</span>
+              <span>{formatCurrencyCompact(100000)}</span>
+              <span>{formatCurrencyCompact(250000)}</span>
             </div>
           </div>
 
@@ -458,11 +530,11 @@ export const CompoundInterestCalculator: React.FC = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs sm:text-sm font-semibold tracking-wide">
-                Monthly contribution
+                Monthly contribution ({selectedCurrency.code})
               </label>
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-sm sm:text-base font-bold tabular-nums">
-                  ${monthlyContribution.toLocaleString()}/mo
+                  {formatCurrency(monthlyContribution)}/mo
                 </span>
               </div>
             </div>
@@ -478,10 +550,10 @@ export const CompoundInterestCalculator: React.FC = () => {
               />
             </div>
             <div className="flex justify-between text-[10px] font-mono opacity-50">
-              <span>$0/mo</span>
-              <span>$1,000/mo</span>
-              <span>$5,000/mo</span>
-              <span>$10,000/mo</span>
+              <span>{formatCurrency(0)}/mo</span>
+              <span>{formatCurrency(1000)}/mo</span>
+              <span>{formatCurrency(5000)}/mo</span>
+              <span>{formatCurrency(10000)}/mo</span>
             </div>
           </div>
 
@@ -628,9 +700,9 @@ export const CompoundInterestCalculator: React.FC = () => {
             {/* Hover Tooltip Readout */}
             {activeHoverData && (
               <div className="text-xs font-mono px-3 py-1 rounded-lg bg-blue-600/10 border border-blue-500/30 text-blue-400">
-                Year {activeHoverData.year}: Total ${activeHoverData.endingBalance.toLocaleString()} (
-                <span className="text-blue-300">Put in: ${activeHoverData.totalContributions.toLocaleString()}</span> ·{' '}
-                <span className="text-emerald-400">Interest: ${activeHoverData.totalInterest.toLocaleString()}</span>)
+                Year {activeHoverData.year}: Total {formatCurrency(activeHoverData.endingBalance)} (
+                <span className="text-blue-300">Put in: {formatCurrency(activeHoverData.totalContributions)}</span> ·{' '}
+                <span className="text-emerald-400">Interest: {formatCurrency(activeHoverData.totalInterest)}</span>)
               </div>
             )}
           </div>
@@ -673,9 +745,9 @@ export const CompoundInterestCalculator: React.FC = () => {
                             : 'bg-slate-900 text-white border-slate-800'
                         }`}
                       >
-                        <div className="font-bold">Year {d.year}: ${d.endingBalance.toLocaleString()}</div>
+                        <div className="font-bold">Year {d.year}: {formatCurrency(d.endingBalance)}</div>
                         <div className="text-[10px] text-slate-300">
-                          Deposited: ${d.totalContributions.toLocaleString()} · Interest: ${d.totalInterest.toLocaleString()}
+                          Deposited: {formatCurrency(d.totalContributions)} · Interest: {formatCurrency(d.totalInterest)}
                         </div>
                       </div>
                     )}
@@ -812,22 +884,22 @@ export const CompoundInterestCalculator: React.FC = () => {
                     >
                       <td className="py-2.5 px-4 font-bold">Year {d.year}</td>
                       <td className="py-2.5 px-4 text-right opacity-80">
-                        ${d.startingBalance.toLocaleString()}
+                        {formatCurrency(d.startingBalance)}
                       </td>
                       <td className="py-2.5 px-4 text-right opacity-80">
-                        ${d.annualContribution.toLocaleString()}
+                        {formatCurrency(d.annualContribution)}
                       </td>
                       <td className="py-2.5 px-4 text-right font-semibold text-blue-500">
-                        ${d.totalContributions.toLocaleString()}
+                        {formatCurrency(d.totalContributions)}
                       </td>
                       <td className="py-2.5 px-4 text-right opacity-80">
-                        ${d.interestEarnedYear.toLocaleString()}
+                        {formatCurrency(d.interestEarnedYear)}
                       </td>
                       <td className="py-2.5 px-4 text-right font-semibold text-emerald-500">
-                        ${d.totalInterest.toLocaleString()}
+                        {formatCurrency(d.totalInterest)}
                       </td>
                       <td className="py-2.5 px-4 text-right font-extrabold">
-                        ${d.endingBalance.toLocaleString()}
+                        {formatCurrency(d.endingBalance)}
                       </td>
                     </tr>
                   ))}
