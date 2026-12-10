@@ -8,16 +8,18 @@ import {
   MessageCircle, 
   Send, 
   User,
-  Globe,
   Tag,
   Cpu,
   TrendingUp,
   Brain,
-  ArrowUpRight
+  ArrowUpRight,
+  Linkedin,
+  Loader2
 } from 'lucide-react';
 import { Post, PostComment, UserProfile, PostContentNode } from '../types';
 import { updatePageSEO } from '../lib/seo';
 import { normalizeImageUrl, getPostUrl, getPublisherAvatar, PUBLISHER_AVATAR_URL } from '../lib/router';
+import { copyArticleForLinkedIn } from '../utils/linkedinClipboard';
 import { CommentForm } from './CommentForm';
 import { CommentList } from './CommentList';
 
@@ -207,8 +209,13 @@ export const ArticleView: React.FC<ArticleViewProps> = ({
   onSelectPost,
 }) => {
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [linkedinCopyState, setLinkedinCopyState] = useState<
+    'idle' | 'copying' | 'copied-both' | 'copied-text'
+  >('idle');
 
   useEffect(() => {
+    setCopiedUrl(false);
+    setLinkedinCopyState('idle');
     updatePageSEO({
       title: post.title,
       description: post.excerpt || post.meta_description,
@@ -223,6 +230,20 @@ export const ArticleView: React.FC<ArticleViewProps> = ({
     navigator.clipboard.writeText(window.location.href);
     setCopiedUrl(true);
     setTimeout(() => setCopiedUrl(false), 2500);
+  };
+
+  const handleCopyForLinkedIn = async () => {
+    if (linkedinCopyState === 'copying') return;
+    setLinkedinCopyState('copying');
+    try {
+      const result = await copyArticleForLinkedIn(post);
+      setLinkedinCopyState(result.status);
+      window.setTimeout(() => {
+        setLinkedinCopyState('idle');
+      }, 3000);
+    } catch {
+      setLinkedinCopyState('idle');
+    }
   };
 
   const isFinance = post.vertical === 'finance';
@@ -449,49 +470,6 @@ export const ArticleView: React.FC<ArticleViewProps> = ({
             <span>Back to Publications</span>
           </button>
 
-          {/* Silo Breadcrumb Path */}
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono mb-4 text-slate-600">
-            <span className="flex items-center gap-1 text-slate-800 font-medium">
-              <Globe className="w-3.5 h-3.5" />
-            </span>
-            <a
-              href={`/${post.locale || 'en-us'}`}
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', `/${post.locale || 'en-us'}`);
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="text-cyan-700 font-bold hover:underline"
-            >
-              /{post.locale || 'en-us'}
-            </a>
-            <span>/</span>
-            <a
-              href={`/${post.locale || 'en-us'}/${post.vertical}`}
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', `/${post.locale || 'en-us'}/${post.vertical}`);
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className={`px-2 py-0.5 rounded uppercase font-bold text-[10px] ${
-                post.vertical === 'finance'
-                  ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200'
-                  : post.vertical === 'founders-mindset'
-                  ? 'bg-violet-100 text-violet-900 border border-violet-300 hover:bg-violet-200'
-                  : 'bg-cyan-100 text-cyan-900 border border-cyan-300 hover:bg-cyan-200'
-              }`}
-            >
-              {post.vertical}
-            </a>
-            {post.dual_silo && post.vertical !== 'founders-mindset' && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-100 text-purple-900 border border-purple-300 font-semibold shadow-2xs">
-                Dual Silo
-              </span>
-            )}
-            <span>/</span>
-            <span className="text-slate-700 font-semibold truncate max-w-[280px] bg-white border border-slate-200 px-2 py-0.5 rounded shadow-2xs">{post.slug}</span>
-          </div>
-
           <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
             {post.title}
           </h1>
@@ -521,7 +499,7 @@ export const ArticleView: React.FC<ArticleViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <div className="text-xs text-slate-700 font-mono flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs">
                 <Clock className="w-3.5 h-3.5 text-cyan-600" />
                 <span>{post.reading_time_minutes} min read</span>
@@ -541,10 +519,39 @@ export const ArticleView: React.FC<ArticleViewProps> = ({
 
               <button
                 onClick={handleShare}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold transition-colors shadow-xs cursor-pointer"
               >
                 {copiedUrl ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
                 <span>{copiedUrl ? 'Link Copied!' : 'Share'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyForLinkedIn}
+                disabled={linkedinCopyState === 'copying'}
+                title="Copy LinkedIn post summary and cover image to clipboard"
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-60 ${
+                  linkedinCopyState === 'copied-both' || linkedinCopyState === 'copied-text'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                    : 'bg-[#0A66C2]/10 hover:bg-[#0A66C2]/15 border-[#0A66C2]/30 text-[#0A66C2]'
+                }`}
+              >
+                {linkedinCopyState === 'copying' ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : linkedinCopyState === 'copied-both' || linkedinCopyState === 'copied-text' ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Linkedin className="w-4 h-4" />
+                )}
+                <span>
+                  {linkedinCopyState === 'copying'
+                    ? 'Copying...'
+                    : linkedinCopyState === 'copied-both'
+                    ? 'Copied Text & Cover!'
+                    : linkedinCopyState === 'copied-text'
+                    ? 'Copied Text!'
+                    : 'Copy'}
+                </span>
               </button>
             </div>
           </div>
