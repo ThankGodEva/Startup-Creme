@@ -67,7 +67,7 @@ export function updatePageSEO(options: {
 }
 
 export function generateSitemapXML(posts: Post[], topics: DiscussionTopic[]): string {
-  const baseUrl = 'https://startupcreme.com';
+  const baseUrl = 'https://www.startupcreme.com';
   const locales = ['en-us', 'en-gb', 'de-de', 'ja-jp', 'fr-fr'];
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
@@ -91,18 +91,6 @@ export function generateSitemapXML(posts: Post[], topics: DiscussionTopic[]): st
     xml += `    <loc>${baseUrl}/${loc}/tech</loc>\n`;
     xml += `    <changefreq>daily</changefreq>\n`;
     xml += `    <priority>0.9</priority>\n`;
-    xml += `  </url>\n`;
-
-    xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/${loc}/privacy</loc>\n`;
-    xml += `    <changefreq>monthly</changefreq>\n`;
-    xml += `    <priority>0.5</priority>\n`;
-    xml += `  </url>\n`;
-
-    xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/${loc}/terms</loc>\n`;
-    xml += `    <changefreq>monthly</changefreq>\n`;
-    xml += `    <priority>0.5</priority>\n`;
     xml += `  </url>\n`;
   });
 

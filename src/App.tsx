@@ -83,6 +83,9 @@ export default function App() {
     }
 
     if (parts[0] === 'privacy' || parts[0] === 'privacy-policy') {
+      if (parts[0] !== 'privacy' || parts.length > 1) {
+        window.history.replaceState({}, '', '/privacy');
+      }
       setActiveTab('privacy');
       setSelectedPost(null);
       setSelectedTopic(null);
@@ -92,6 +95,9 @@ export default function App() {
     }
 
     if (parts[0] === 'terms' || parts[0] === 'terms-of-service' || parts[0] === 'terms-of-editorial-service') {
+      if (parts[0] !== 'terms' || parts.length > 1) {
+        window.history.replaceState({}, '', '/terms');
+      }
       setActiveTab('terms');
       setSelectedPost(null);
       setSelectedTopic(null);
@@ -232,12 +238,14 @@ export default function App() {
         setLoadingArticleSlug(null);
         setLoadingTopicSlug(null);
       } else if (first === 'privacy' || first === 'privacy-policy') {
+        window.history.replaceState({}, '', '/privacy');
         setActiveTab('privacy');
         setSelectedPost(null);
         setSelectedTopic(null);
         setLoadingArticleSlug(null);
         setLoadingTopicSlug(null);
       } else if (first === 'terms' || first === 'terms-of-service' || first === 'terms-of-editorial-service') {
+        window.history.replaceState({}, '', '/terms');
         setActiveTab('terms');
         setSelectedPost(null);
         setSelectedTopic(null);
@@ -347,12 +355,14 @@ export default function App() {
           });
         }
       } else if (first === 'privacy' || first === 'privacy-policy') {
+        window.history.replaceState({}, '', '/privacy');
         setActiveTab('privacy');
         setSelectedPost(null);
         setSelectedTopic(null);
         setLoadingArticleSlug(null);
         setLoadingTopicSlug(null);
       } else if (first === 'terms' || first === 'terms-of-service' || first === 'terms-of-editorial-service') {
+        window.history.replaceState({}, '', '/terms');
         setActiveTab('terms');
         setSelectedPost(null);
         setSelectedTopic(null);

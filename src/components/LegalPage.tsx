@@ -45,14 +45,14 @@ export const LegalPage: React.FC<LegalPageProps> = ({
       updatePageSEO({
         title: 'Privacy Policy | StartupCrème',
         description: 'StartupCrème Privacy Policy: Learn how we protect personal data, handle cookies, manage newsletter subscriptions, and ensure GDPR/CCPA compliance.',
-        canonicalUrl: `https://www.startupcreme.com/${currentLocale}/privacy`,
+        canonicalUrl: 'https://www.startupcreme.com/privacy',
         type: 'article'
       });
     } else {
       updatePageSEO({
         title: 'Terms of Editorial Service | StartupCrème',
         description: 'StartupCrème Terms of Service: Institutional intelligence disclaimers, intellectual property rules, forum community standards, and YMYL non-financial advice notices.',
-        canonicalUrl: `https://www.startupcreme.com/${currentLocale}/terms`,
+        canonicalUrl: 'https://www.startupcreme.com/terms',
         type: 'article'
       });
     }

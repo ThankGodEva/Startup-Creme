@@ -29,6 +29,26 @@
       ],
       "destination": "https://www.startupcreme.com/$1",
       "permanent": true
+    },
+    {
+      "source": "/:locale(en-us|en-gb|de-de|ja-jp|fr-fr|es-es|pt-br)/:doc(privacy|privacy-policy)",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/:locale(en-us|en-gb|de-de|ja-jp|fr-fr|es-es|pt-br)/:doc(terms|terms-of-service|terms-of-editorial-service)",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/:doc(terms-of-service|terms-of-editorial-service)",
+      "destination": "/terms",
+      "permanent": true
     }
   ],
   "rewrites": [

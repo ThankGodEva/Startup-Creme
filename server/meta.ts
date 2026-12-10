@@ -620,6 +620,7 @@ export async function resolvePageMetadata(
         }
       }
     } else if (lowerSlug === 'about' || lowerSlug === 'about-us') {
+      fullUrl = `${baseUrl}/about`;
       title = 'About StartupCrème | Institutional Finance, Tech & AI Intelligence';
       description = 'StartupCrème is a global guide dedicated to helping founders, software architects, and finance professionals build, fund, and scale companies in the age of AI. Built and operated by Habinsoft Technologies Limited and led by Chibueze ThankGod.';
       section = 'About';
@@ -665,9 +666,11 @@ export async function resolvePageMetadata(
       description = 'Engage with institutional analysts, technical founders, and verified engineering leaders on market strategy and AI infrastructure.';
       section = 'Discussions';
     } else if (lowerSlug === 'privacy' || lowerSlug === 'privacy-policy') {
+      fullUrl = `${baseUrl}/privacy`;
       title = 'Privacy Policy | StartupCrème Editorial Platform';
       description = 'StartupCrème privacy policy and user data governance standards.';
     } else if (lowerSlug === 'terms' || lowerSlug === 'terms-of-service' || lowerSlug === 'terms-of-editorial-service') {
+      fullUrl = `${baseUrl}/terms`;
       title = 'Terms of Editorial Service | StartupCrème';
       description = 'Terms of service and reader agreement for StartupCrème publications.';
     } else if (rawSlug && !excluded.includes(lowerSlug)) {

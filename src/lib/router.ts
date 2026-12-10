@@ -51,8 +51,8 @@ export function getTabUrl(tab: NavigationTab, locale = 'en-us'): string {
   if (tab === 'rates') return '/markets/rates';
   if (tab === 'careers') return '/careers';
   if (tab === 'about') return '/about';
-  if (tab === 'privacy') return `/${locale}/privacy`;
-  if (tab === 'terms') return `/${locale}/terms`;
+  if (tab === 'privacy') return '/privacy';
+  if (tab === 'terms') return '/terms';
   return `/${locale}/${tab}`;
 }
 

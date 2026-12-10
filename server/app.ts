@@ -794,6 +794,39 @@ export function createApp(options?: CreateAppOptions): express.Express {
   });
 
   // --------------------------------------------------------------------
+  // Canonical Legal Page Redirects (301 Permanent)
+  // Unifies legacy /:locale/privacy, /:locale/terms, and alias URLs
+  // to /privacy and /terms to prevent duplicate canonical indexing errors.
+  // --------------------------------------------------------------------
+  app.get(
+    [
+      '/:locale/privacy',
+      '/:locale/privacy-policy',
+      '/privacy-policy',
+      '/:locale/terms',
+      '/:locale/terms-of-service',
+      '/:locale/terms-of-editorial-service',
+      '/terms-of-service',
+      '/terms-of-editorial-service',
+    ],
+    (req, res, next) => {
+      const parts = (req.path || '').toLowerCase().split('/').filter(Boolean);
+      const validLocales = ['en-us', 'en-gb', 'de-de', 'ja-jp', 'fr-fr', 'es-es', 'pt-br'];
+      if (parts.length === 2 && !validLocales.includes(parts[0])) {
+        return next();
+      }
+      const last = parts[parts.length - 1];
+      if (last === 'privacy' || last === 'privacy-policy') {
+        return res.redirect(301, '/privacy');
+      }
+      if (last === 'terms' || last === 'terms-of-service' || last === 'terms-of-editorial-service') {
+        return res.redirect(301, '/terms');
+      }
+      return next();
+    }
+  );
+
+  // --------------------------------------------------------------------
   // Dynamic HTML & Open Graph Social Metadata Delivery
   // Intercepts all non-API page requests to inject article-specific
   // Open Graph, Twitter Cards, Schema.org JSON-LD, and SSR hydration data.

@@ -153,22 +153,11 @@ export async function generateDynamicSitemap(baseUrl = 'https://www.startupcreme
     xml += `    <priority>0.9</priority>\n`;
     xml += `  </url>\n`;
 
-    // Privacy & Terms
-    xml += `  <url>\n`;
-    xml += `    <loc>${escapeXml(`${cleanBase}/${loc}/privacy`)}</loc>\n`;
-    xml += `    <changefreq>monthly</changefreq>\n`;
-    xml += `    <priority>0.4</priority>\n`;
-    xml += `  </url>\n`;
-
-    xml += `  <url>\n`;
-    xml += `    <loc>${escapeXml(`${cleanBase}/${loc}/terms`)}</loc>\n`;
-    xml += `    <changefreq>monthly</changefreq>\n`;
-    xml += `    <priority>0.4</priority>\n`;
-    xml += `  </url>\n`;
   });
 
   // Global Platform Modules & Opportunity Engine
   const platformModules = [
+    { path: '/about', priority: '0.8', changefreq: 'monthly' },
     { path: '/events', priority: '0.9', changefreq: 'daily' },
     { path: '/discussion', priority: '0.85', changefreq: 'hourly' },
     { path: '/directory', priority: '0.8', changefreq: 'daily' },
