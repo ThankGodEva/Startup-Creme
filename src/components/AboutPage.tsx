@@ -72,6 +72,7 @@ export const ABOUT_PAGE_JSON_LD = {
       description:
         'Software Engineer, Full-Stack Developer, and Tech Entrepreneur leading Habinsoft Technologies Limited and StartupCrème.',
       url: 'https://www.startupcreme.com/about#leadership',
+      sameAs: ['https://www.linkedin.com/in/thankgod-chibueze-1b904025b'],
       worksFor: [
         {
           '@id': 'https://habinsoft.com/#organization',
@@ -533,9 +534,25 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500 font-mono">
-                <span>Discipline: Full-Stack Systems & FinTech Architecture</span>
-                <span className="text-emerald-700 font-semibold">Verified Author & Architect</span>
+              <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="text-slate-500 font-mono">
+                  <span>Discipline: Full-Stack Systems & FinTech Architecture</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-emerald-700 font-mono font-semibold">
+                    Verified Author & Architect
+                  </span>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <a
+                    href="https://www.linkedin.com/in/thankgod-chibueze-1b904025b"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-slate-900 hover:text-cyan-700 transition-colors"
+                  >
+                    <span>LinkedIn</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
